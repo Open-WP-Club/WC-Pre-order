@@ -4,8 +4,8 @@
  * Plugin Name: WooCommerce Pre-Order Plugin
  * Tested up to: 7.1.4
  * Description: Pre-Ordering products using specific promo codes and auto-applying promos after purchase.
- * Plugin URI:  https://github.com/MrGKanev/WC-Pre-order
- * Version:     0.1.0
+ * Plugin URI:  https://github.com/Open-WP-Club/WC-Pre-order
+ * Version:     0.1.1
  * Author:      Gabriel Kanev
  * Author URI:  https://gkanev.com
  * License:     GPL-2.0 License
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WC_PREORDER_VERSION', '0.1.0');
+define('WC_PREORDER_VERSION', '0.1.1');
 define('WC_PREORDER_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WC_PREORDER_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -38,14 +38,20 @@ class WC_PreOrder
 {
     private $logger;
 
+    private function logger()
+    {
+        if (!$this->logger) {
+            $this->logger = wc_get_logger();
+        }
+        return $this->logger;
+    }
+
     public function __construct()
     {
         add_action('admin_menu', array($this, 'add_admin_menu'));
         add_action('admin_init', array($this, 'register_settings'));
         add_action('woocommerce_check_cart_items', array($this, 'validate_cart'));
         add_action('woocommerce_before_checkout_form', array($this, 'validate_cart'));
-        add_action('wp_ajax_check_promo_code', array($this, 'check_promo_code_ajax'));
-        add_action('wp_ajax_nopriv_check_promo_code', array($this, 'check_promo_code_ajax'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
         add_action('woocommerce_order_status_completed', array($this, 'check_and_apply_auto_promo'), 10, 1);
         add_action('woocommerce_before_cart', array($this, 'apply_saved_promo_to_cart'), 10);
@@ -68,7 +74,7 @@ class WC_PreOrder
     {
         ?>
         <div class="wrap">
-            <h2><?php _e('Pre-Order Settings', 'wc-preorder-plugin'); ?></h2>
+            <h2><?php esc_html_e('Pre-Order Settings', 'wc-preorder-plugin'); ?></h2>
             <form method="post" action="options.php">
                 <?php
                 settings_fields('wc_preorder_settings_group');
@@ -160,12 +166,12 @@ class WC_PreOrder
 
     public function section_text()
     {
-        echo '<p>' . __('Enter your settings below:', 'wc-preorder-plugin') . '</p>';
+        echo '<p>' . esc_html__('Enter your settings below:', 'wc-preorder-plugin') . '</p>';
     }
 
     public function auto_apply_section_text()
     {
-        echo '<p>' . __('When you buy a product from "Auto-Apply Promo Codes" item you automatically get a promocode. That promocode is used so you can get the Pre-Order item.', 'wc-preorder-plugin') . '</p>';
+        echo '<p>' . esc_html__('When you buy a product from "Auto-Apply Promo Codes" item you automatically get a promocode. That promocode is used so you can get the Pre-Order item.', 'wc-preorder-plugin') . '</p>';
     }
 
     public function product_ids_field()
@@ -176,25 +182,25 @@ class WC_PreOrder
     public function promo_codes_field()
     {
         $this->render_text_field('promo_codes');
-        echo '<p class="description">' . __('Enter multiple promo codes separated by commas. Auto-apply promo codes are automatically added to this list.', 'wc-preorder-plugin') . '</p>';
+        echo '<p class="description">' . esc_html__('Enter multiple promo codes separated by commas. Auto-apply promo codes are automatically added to this list.', 'wc-preorder-plugin') . '</p>';
     }
 
     public function auto_apply_promos_field()
     {
         $this->render_textarea_field('auto_apply_promos');
-        echo '<p class="description">' . __('Enter the promo codes to be auto-applied, one per line. These codes will be automatically added to the general Promo Codes list above.', 'wc-preorder-plugin') . '</p>';
+        echo '<p class="description">' . esc_html__('Enter the promo codes to be auto-applied, one per line. These codes will be automatically added to the general Promo Codes list above.', 'wc-preorder-plugin') . '</p>';
     }
 
     public function auto_apply_product_id_field()
     {
         $this->render_text_field('auto_apply_product_id');
-        echo '<p class="description">' . __('Enter the product ID of the Waitlist Pre-Order item that triggers the auto-apply promo.', 'wc-preorder-plugin') . '</p>';
+        echo '<p class="description">' . esc_html__('Enter the product ID of the Waitlist Pre-Order item that triggers the auto-apply promo.', 'wc-preorder-plugin') . '</p>';
     }
 
     public function auto_apply_limit_field()
     {
         $this->render_number_field('auto_apply_limit');
-        echo '<p class="description">' . __('Enter the maximum number of times a user can use the auto-apply promo. Leave blank or 0 for unlimited use.', 'wc-preorder-plugin') . '</p>';
+        echo '<p class="description">' . esc_html__('Enter the maximum number of times a user can use the auto-apply promo. Leave blank or 0 for unlimited use.', 'wc-preorder-plugin') . '</p>';
     }
 
     private function render_text_field($id)
@@ -230,20 +236,21 @@ class WC_PreOrder
             $valid_promo_code_applied = $this->check_valid_promo_code($required_promo_codes);
 
             if (!$valid_promo_code_applied) {
-                wc_add_notice(__('To continue with pre-order products, please apply one of the required promo codes.', 'wc-preorder-plugin'), 'error');
+                // Other notices stay: they may be errors that must also stop the checkout.
+                $message = __('To continue with pre-order products, please apply one of the required promo codes.', 'wc-preorder-plugin');
+                if (!wc_has_notice($message, 'error')) {
+                    wc_add_notice($message, 'error');
+                }
                 remove_action('woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20);
-            } else {
-                wc_clear_notices();
-                add_action('woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20);
             }
-        } else {
-            wc_clear_notices();
-            add_action('woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20);
         }
     }
 
     private function cart_has_required_product($required_product_ids)
     {
+        if (!WC()->cart) {
+            return false;
+        }
         foreach (WC()->cart->get_cart() as $cart_item) {
             if (in_array($cart_item['product_id'], $required_product_ids)) {
                 return true;
@@ -256,59 +263,42 @@ class WC_PreOrder
     {
         $applied_coupons = WC()->cart->get_applied_coupons();
         foreach ($required_promo_codes as $promo_code) {
-            if (in_array(strtoupper($promo_code), array_map('strtoupper', $applied_coupons))) {
+            if ($promo_code !== '' && in_array(wc_format_coupon_code($promo_code), array_map('wc_format_coupon_code', $applied_coupons), true)) {
                 return true;
             }
         }
         return false;
     }
 
-    public function check_promo_code_ajax()
-    {
-        $options = $this->get_plugin_options();
-        $required_promo_codes = array_map('trim', explode(',', $options['promo_codes'] ?? ''));
-        $required_product_ids = array_map('intval', explode(',', $options['product_ids'] ?? ''));
-
-        $found_required_product = $this->cart_has_required_product($required_product_ids);
-
-        if ($found_required_product) {
-            $valid_promo_code_applied = $this->check_valid_promo_code($required_promo_codes);
-            wp_send_json_success([
-                'valid' => $valid_promo_code_applied,
-                'required' => true,
-                'applied_coupons' => WC()->cart->get_applied_coupons(),
-                'required_promo_codes' => $required_promo_codes
-            ]);
-        } else {
-            wp_send_json_success(['valid' => true, 'required' => false]);
-        }
-    }
-
     public function enqueue_scripts()
     {
+        if (!function_exists('is_cart') || !(is_cart() || is_checkout())) {
+            return;
+        }
         wp_enqueue_script('wc-preorder-script', WC_PREORDER_PLUGIN_URL . 'wc-preorder-script.js', array('jquery'), WC_PREORDER_VERSION, true);
-        wp_localize_script('wc-preorder-script', 'wc_preorder_ajax', array('ajax_url' => admin_url('admin-ajax.php')));
     }
 
     public function check_and_apply_auto_promo($order_id)
     {
         $order = wc_get_order($order_id);
         if (!$order) {
-            $this->logger->error("Order not found", array('source' => 'wc-preorder'));
+            $this->logger()->error("Order not found", array('source' => 'wc-preorder'));
             return;
         }
 
+        // An order completed again (e.g. after a refund is reverted) must not count twice.
+        if ($order->get_meta('_wc_preorder_auto_promo_checked')) {
+            return;
+        }
+        $order->update_meta_data('_wc_preorder_auto_promo_checked', 1);
+        $order->save_meta_data();
+
         $options = $this->get_plugin_options();
-        $auto_apply_promos = isset($options['auto_apply_promos']) ? array_filter(explode("\n", $options['auto_apply_promos'])) : array();
+        $auto_apply_promos = isset($options['auto_apply_promos']) ? array_filter(array_map('trim', explode("\n", $options['auto_apply_promos']))) : array();
         $auto_apply_product_id = isset($options['auto_apply_product_id']) ? intval($options['auto_apply_product_id']) : 0;
         $auto_apply_limit = isset($options['auto_apply_limit']) ? intval($options['auto_apply_limit']) : 0;
 
-        $this->logger->info("Auto apply promos: " . implode(', ', $auto_apply_promos), array('source' => 'wc-preorder'));
-        $this->logger->info("Auto apply product ID: " . $auto_apply_product_id, array('source' => 'wc-preorder'));
-        $this->logger->info("Auto apply limit: " . $auto_apply_limit, array('source' => 'wc-preorder'));
-
         if (empty($auto_apply_promos) || empty($auto_apply_product_id)) {
-            $this->logger->error("Auto apply promos or product ID is empty", array('source' => 'wc-preorder'));
             return;
         }
 
@@ -322,7 +312,7 @@ class WC_PreOrder
             }
         }
 
-        $this->logger->info("Product in order: " . ($product_in_order ? "Yes" : "No"), array('source' => 'wc-preorder'));
+        $this->logger()->info("Product in order: " . ($product_in_order ? "Yes" : "No"), array('source' => 'wc-preorder'));
 
         if ($product_in_order) {
             $user_id = $order->get_user_id();
@@ -331,24 +321,43 @@ class WC_PreOrder
                 $usage_count = $usage_count ? intval($usage_count) : 0;
 
                 if ($auto_apply_limit > 0 && $usage_count >= $auto_apply_limit) {
-                    $this->logger->info("User has reached the auto-apply usage limit", array('source' => 'wc-preorder'));
+                    $this->logger()->info("User has reached the auto-apply usage limit", array('source' => 'wc-preorder'));
                     return;
                 }
 
                 // Store only the first available promo code as user meta for later use
                 foreach ($auto_apply_promos as $promo_code) {
-                    $coupon = new \WC_Coupon($promo_code);
-                    if ($coupon->is_valid()) {
+                    if ($this->coupon_is_usable($promo_code)) {
                         update_user_meta($user_id, 'wc_preorder_next_purchase_promo', $promo_code);
                         update_user_meta($user_id, 'wc_preorder_auto_apply_usage', $usage_count + 1);
-                        $this->logger->info("Auto-apply promo code saved for user " . $user_id . ": " . $promo_code, array('source' => 'wc-preorder'));
+                        $this->logger()->info("Auto-apply promo code saved for user " . $user_id . ": " . $promo_code, array('source' => 'wc-preorder'));
                         break; // Exit the loop after finding the first valid promo code
                     }
                 }
             } else {
-                $this->logger->error("No user ID found for order", array('source' => 'wc-preorder'));
+                $this->logger()->info("Order {$order_id} was placed by a guest; no promo code saved", array('source' => 'wc-preorder'));
             }
         }
+    }
+
+    /**
+     * Whether a coupon exists, has not expired and has uses left.
+     *
+     * WC_Coupon::is_valid() checks the coupon against the current cart, and
+     * there is no cart when an order is completed from the admin.
+     */
+    private function coupon_is_usable($code)
+    {
+        $coupon = new \WC_Coupon($code);
+        if (!$coupon->get_id()) {
+            return false;
+        }
+        $expires = $coupon->get_date_expires();
+        if ($expires && $expires->getTimestamp() < time()) {
+            return false;
+        }
+        $limit = $coupon->get_usage_limit();
+        return !$limit || $coupon->get_usage_count() < $limit;
     }
 
     public function apply_saved_promo_to_cart()
@@ -364,24 +373,28 @@ class WC_PreOrder
             return;
         }
 
+        if (!WC()->cart) {
+            return;
+        }
         $applied_coupons = WC()->cart->get_applied_coupons();
 
         // Check if the next promo is already applied
-        if (in_array($next_promo, $applied_coupons)) {
-            $this->logger->info("Auto-apply promo code already applied: " . $next_promo, array('source' => 'wc-preorder'));
+        if (in_array(wc_format_coupon_code($next_promo), $applied_coupons, true)) {
+            $this->logger()->info("Auto-apply promo code already applied: " . $next_promo, array('source' => 'wc-preorder'));
             return;
         }
 
         $result = WC()->cart->apply_coupon($next_promo);
 
         if ($result) {
-            $this->logger->info("Successfully applied auto-apply promo code: " . $next_promo, array('source' => 'wc-preorder'));
-            wc_add_notice(sprintf(__('Promo code %s has been automatically applied to your cart.', 'wc-preorder-plugin'), $next_promo), 'success');
+            $this->logger()->info("Successfully applied auto-apply promo code: " . $next_promo, array('source' => 'wc-preorder'));
+            /* translators: %s: coupon code */
+            wc_add_notice(esc_html(sprintf(__('Promo code %s has been automatically applied to your cart.', 'wc-preorder-plugin'), $next_promo)), 'success');
 
             // Delete the user meta since the promo code has been applied
             delete_user_meta($user_id, 'wc_preorder_next_purchase_promo');
         } else {
-            $this->logger->error("Failed to apply auto-apply promo code: " . $next_promo, array('source' => 'wc-preorder'));
+            $this->logger()->error("Failed to apply auto-apply promo code: " . $next_promo, array('source' => 'wc-preorder'));
         }
     }
 
