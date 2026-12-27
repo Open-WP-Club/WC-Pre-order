@@ -9,6 +9,7 @@
  * Author:      Gabriel Kanev
  * Author URI:  https://gkanev.com
  * License:     GPL-2.0 License
+ * Text Domain: wc-preorder-plugin
  * Requires Plugins: woocommerce
  * Requires at least: 6.4
  * Requires PHP:      7.4
@@ -207,21 +208,21 @@ class WC_PreOrder
     {
         $options = get_option('wc_preorder_settings');
         $value = isset($options[$id]) ? $options[$id] : '';
-        echo "<input type='text' id='wc_preorder_{$id}' name='wc_preorder_settings[{$id}]' value='" . esc_attr($value) . "' />";
+        echo "<input type='text' id='wc_preorder_" . esc_attr($id) . "' name='wc_preorder_settings[" . esc_attr($id) . "]' value='" . esc_attr($value) . "' />";
     }
 
     private function render_textarea_field($id)
     {
         $options = get_option('wc_preorder_settings');
         $value = isset($options[$id]) ? $options[$id] : '';
-        echo "<textarea id='wc_preorder_{$id}' name='wc_preorder_settings[{$id}]' rows='3' cols='50'>" . esc_textarea($value) . "</textarea>";
+        echo "<textarea id='wc_preorder_" . esc_attr($id) . "' name='wc_preorder_settings[" . esc_attr($id) . "]' rows='3' cols='50'>" . esc_textarea($value) . "</textarea>";
     }
 
     private function render_number_field($id)
     {
         $options = get_option('wc_preorder_settings');
         $value = isset($options[$id]) ? $options[$id] : '';
-        echo "<input type='number' id='wc_preorder_{$id}' name='wc_preorder_settings[{$id}]' value='" . esc_attr($value) . "' min='0' />";
+        echo "<input type='number' id='wc_preorder_" . esc_attr($id) . "' name='wc_preorder_settings[" . esc_attr($id) . "]' value='" . esc_attr($value) . "' min='0' />";
     }
 
     public function validate_cart()
