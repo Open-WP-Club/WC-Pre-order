@@ -117,6 +117,29 @@ class WC_PreOrder
         $this->add_settings_field('auto_apply_promos', __('Auto-apply Promo Codes', 'wc-preorder-plugin'), 'wc_preorder_auto_apply_section');
         $this->add_settings_field('auto_apply_product_id', __('Waitlist Pre-Order item - Product ID for Auto-apply', 'wc-preorder-plugin'), 'wc_preorder_auto_apply_section');
         $this->add_settings_field('auto_apply_limit', __('Auto-apply Usage Limit', 'wc-preorder-plugin'), 'wc_preorder_auto_apply_section');
+        register_setting(
+            'wc_preorder_settings_group',
+            'wc_preorder_keep_data',
+            array(
+                'type'              => 'string',
+                'default'           => 'no',
+                'sanitize_callback' => static fn( $value ) => 'yes' === $value ? 'yes' : 'no',
+            )
+        );
+        add_settings_field(
+            'wc_preorder_keep_data',
+            __( 'Uninstall', 'wc-preorder-plugin' ),
+            static function () {
+                printf(
+                    '<label><input type="checkbox" name="wc_preorder_keep_data" value="yes" %1$s /> %2$s</label><p class="description">%3$s</p>',
+                    checked( 'yes', get_option( 'wc_preorder_keep_data' ), false ),
+                    esc_html__( 'Keep data when the plugin is deleted', 'wc-preorder-plugin' ),
+                    esc_html__( 'When unticked, deleting the plugin from the Plugins screen also removes its settings and data.', 'wc-preorder-plugin' )
+                );
+            },
+            'wc-preorder',
+            'wc_preorder_main_section'
+        );
     }
 
     private function add_settings_field($id, $title, $section = 'wc_preorder_main_section')
