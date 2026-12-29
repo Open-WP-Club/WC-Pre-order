@@ -5,7 +5,7 @@
  * Tested up to: 7.1.4
  * Description: Pre-Ordering products using specific promo codes and auto-applying promos after purchase.
  * Plugin URI:  https://github.com/Open-WP-Club/WC-Pre-order
- * Version:     0.1.1
+ * Version:     0.2.0
  * Author:      Gabriel Kanev
  * Author URI:  https://gkanev.com
  * License:     GPL-2.0 License
@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WC_PREORDER_VERSION', '0.1.1');
+define('WC_PREORDER_VERSION', '0.2.0');
 define('WC_PREORDER_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WC_PREORDER_PLUGIN_URL', plugin_dir_url(__FILE__));
 
