@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="wc-preorder-plugin">
+	<description>Coding standard for wc-preorder-plugin: the shared Open WP Club rules.</description>
+
+	<file>pre-order.php</file>
+	<file>uninstall.php</file>
+
+	<rule ref="OpenWPClub"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wc-preorder-plugin"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="WCPreOrder"/>
+				<element value="wc_preorder"/>
+				<element value="wc_preorder_plugin"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
