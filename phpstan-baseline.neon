@@ -1,0 +1,79 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to method get_date_expires\(\) on an unknown class WC_Coupon\.$#'
+			identifier: class.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Call to method get_id\(\) on an unknown class WC_Coupon\.$#'
+			identifier: class.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Call to method get_usage_count\(\) on an unknown class WC_Coupon\.$#'
+			identifier: class.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Call to method get_usage_limit\(\) on an unknown class WC_Coupon\.$#'
+			identifier: class.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Function WC not found\.$#'
+			identifier: function.notFound
+			count: 6
+			path: pre-order.php
+
+		-
+			message: '#^Function is_checkout not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Function wc_add_notice not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: pre-order.php
+
+		-
+			message: '#^Function wc_format_coupon_code not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: pre-order.php
+
+		-
+			message: '#^Function wc_get_logger not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Function wc_get_order not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Function wc_has_notice not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Instantiated class WC_Coupon not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: pre-order.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(mixed\)\: mixed\)\|null, ''wc_format_coupon…'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: pre-order.php

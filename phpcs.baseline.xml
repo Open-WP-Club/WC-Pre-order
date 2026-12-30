@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpcs-baseline version="3.13.6">
+<violation file="pre-order.php" sniff="Universal.Operators.StrictComparisons.LooseEqual" signature="41a4fd7dc629d731b3e19ca4dee92f44463140f3"/>
+<violation file="pre-order.php" sniff="WordPress.Files.FileName.InvalidClassFileName" signature="9166a7b7093b6ef318e436c6b16866e360ab4381"/>
+<violation file="pre-order.php" sniff="WordPress.PHP.StrictInArray.MissingTrueStrict" signature="2f90cd6bbfe1aa5eceae8a232c8e0f25d7af3387"/>
+<violation file="pre-order.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="a5275c5b1608d18491791786392f521a08f7ccb1"/>
+<violation file="pre-order.php" sniff="WordPress.WP.Capabilities.Unknown" signature="c8a97ea74d5399e30e8b9068c0c5abda1f5f0943"/>
+</phpcs-baseline>
+
